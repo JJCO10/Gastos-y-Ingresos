@@ -1,3 +1,4 @@
+from views.dialogo_movimiento import DialogoMovimiento
 import sys
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
                                  QPushButton, QLabel, QTableWidget, QTableWidgetItem,
@@ -53,11 +54,21 @@ class MainWindow(QMainWindow):
             self.tabla.setItem(i, 4, QTableWidgetItem(mov['descripcion']))
     
     def agregar_movimiento(self):
-        QMessageBox.information(self, "Demo", "Próximamente: Diálogo para agregar movimientos")
-    
-    def closeEvent(self, event):
-        self.db.cerrar()
-        event.accept()
+        dialogo = DialogoMovimiento(self)
+        if dialogo.exec():
+            datos = dialogo.obtener_datos()
+            self.db.agregar_movimiento(
+                tipo=datos['tipo'],
+                monto=datos['monto'],
+                descripcion=datos['descripcion'],
+                categoria=datos['categoria']
+            )
+            self.cargar_datos()
+            QMessageBox.information(self, "Éxito", "Movimiento agregado correctamente")
+        
+        def closeEvent(self, event):
+            self.db.cerrar()
+            event.accept()
 
 def main():
     app = QApplication(sys.argv)
